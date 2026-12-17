@@ -34,6 +34,7 @@ import { getStorage } from '../storage/index.js';
 import * as TransformationUtils from '../utils/transformations.js';
 import { assertTransformsAllowed, toDimension } from './assets/assert-transforms-allowed.js';
 import { NameDeduper } from './assets/name-deduper.js';
+import { toSharpExif, toXmp } from './assets/output-metadata.js';
 import { getSharpInstance } from './files/lib/get-sharp-instance.js';
 import { FilesService } from './files.js';
 import { FoldersService } from './folders.js';
@@ -436,6 +437,13 @@ export class AssetsService {
 
 				throw error;
 			}
+
+			// Use the stored metadata rather than the original file's, so FILE_METADATA_ALLOW_LIST is respected
+			const exif = toSharpExif(file.metadata);
+			if (exif) transformer.withExif(exif);
+
+			const xmp = toXmp(file.metadata);
+			if (xmp) transformer.withXmp(xmp);
 
 			const readStream = await storage.location(file.storage).read(file.filename_disk, { range, version });
 
